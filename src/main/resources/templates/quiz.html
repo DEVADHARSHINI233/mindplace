@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Quiz - MindPlace AI</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="/dashboard" class="logo">
+                <span>🧠</span> MindPlace AI
+            </a>
+            <ul class="nav-links">
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/palace/create">Create Palace</a></li>
+                <li><a href="/progress">Progress</a></li>
+                <li><a href="/revision">Revision</a></li>
+                <li><a href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <div class="glass-panel quiz-wrapper">
+            <div class="quiz-header">
+                <h2 th:text="${palace.topicName} + ' Quiz'">Quiz Title</h2>
+                <p style="color: var(--text-secondary); margin-top: 5px;">Test your visual memory recall and reinforce anchors.</p>
+            </div>
+
+            <!-- Empty State for Questions -->
+            <div th:if="${#lists.isEmpty(questions)}" class="text-center" style="padding: 40px 0;">
+                <span>⚠️</span>
+                <h3>No questions found in this Palace</h3>
+                <p style="margin-top: 10px; color: var(--text-secondary);">Explore concepts first before taking the quiz.</p>
+                <a th:href="@{/palace/view/{id}(id=${palace.id})}" class="btn btn-secondary mt-20">Back to Palace Map</a>
+            </div>
+
+            <!-- Quiz Form -->
+            <form th:unless="${#lists.isEmpty(questions)}" id="quizForm" th:action="@{/quiz/{id}/submit(id=${palace.id})}" method="post">
+                
+                <!-- Progress Header -->
+                <div class="quiz-progress-bar-bg">
+                    <div id="quiz-progress-fill" class="quiz-progress-bar-fill"></div>
+                </div>
+                <div class="flex justify-between mb-20" style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">
+                    <span id="question-index-label">Question 1 of 5</span>
+                    <span id="completion-percentage">0%</span>
+                </div>
+
+                <!-- Questions Card Stack -->
+                <div th:each="question, iter : ${questions}" 
+                     class="quiz-question-card" 
+                     th:id="'q-card-' + ${iter.index}">
+                    
+                    <!-- Question Prompt -->
+                    <div class="question-text" th:text="${iter.index + 1} + '. ' + ${question.questionText}">Question text</div>
+                    
+                    <!-- Options -->
+                    <div class="options-list">
+                        <!-- Option A -->
+                        <label class="option-item" th:onclick="'selectOption(' + ${iter.index} + ', 0)'">
+                            <input type="radio" th:name="'question_' + ${question.id}" value="A" style="display:none;" required>
+                            <span class="option-letter">A</span>
+                            <span th:text="${question.optionA}">Option A</span>
+                        </label>
+                        <!-- Option B -->
+                        <label class="option-item" th:onclick="'selectOption(' + ${iter.index} + ', 1)'">
+                            <input type="radio" th:name="'question_' + ${question.id}" value="B" style="display:none;">
+                            <span class="option-letter">B</span>
+                            <span th:text="${question.optionB}">Option B</span>
+                        </label>
+                        <!-- Option C -->
+                        <label class="option-item" th:onclick="'selectOption(' + ${iter.index} + ', 2)'">
+                            <input type="radio" th:name="'question_' + ${question.id}" value="C" style="display:none;">
+                            <span class="option-letter">C</span>
+                            <span th:text="${question.optionC}">Option C</span>
+                        </label>
+                        <!-- Option D -->
+                        <label class="option-item" th:onclick="'selectOption(' + ${iter.index} + ', 3)'">
+                            <input type="radio" th:name="'question_' + ${question.id}" value="D" style="display:none;">
+                            <span class="option-letter">D</span>
+                            <span th:text="${question.optionD}">Option D</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="quiz-nav-btns">
+                    <button type="button" id="btn-prev" class="btn btn-secondary" onclick="prevQuestion()" disabled>Previous</button>
+                    <button type="button" id="btn-next" class="btn btn-primary" onclick="nextQuestion()">Next Question</button>
+                    <button type="submit" id="btn-submit" class="btn btn-success d-none">Submit Answers ✓</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MindPlace AI. Built for CS final-year project viva demonstration.</p>
+    </footer>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var totalQuestions = /*[[${#lists.size(questions)}]]*/ 0;
+        /*]]>*/
+        var currentQuestionIdx = 0;
+
+        window.onload = function() {
+            if (totalQuestions > 0) {
+                showQuestion(0);
+            }
+        };
+
+        function showQuestion(index) {
+            // Hide all cards
+            document.querySelectorAll(".quiz-question-card").forEach(function(card) {
+                card.classList.remove("active");
+            });
+
+            // Show active card
+            var activeCard = document.getElementById("q-card-" + index);
+            if (activeCard) {
+                activeCard.classList.add("active");
+            }
+
+            currentQuestionIdx = index;
+
+            // Update Progress Bar
+            var percentage = Math.round(((index + 1) / totalQuestions) * 100);
+            document.getElementById("quiz-progress-fill").style.width = percentage + "%";
+            document.getElementById("question-index-label").innerText = "Question " + (index + 1) + " of " + totalQuestions;
+            document.getElementById("completion-percentage").innerText = percentage + "%";
+
+            // Update Navigation Buttons
+            document.getElementById("btn-prev").disabled = (index === 0);
+
+            if (index === totalQuestions - 1) {
+                document.getElementById("btn-next").classList.add("d-none");
+                document.getElementById("btn-submit").classList.remove("d-none");
+            } else {
+                document.getElementById("btn-next").classList.remove("d-none");
+                document.getElementById("btn-submit").classList.add("d-none");
+            }
+        }
+
+        function selectOption(cardIdx, optIdx) {
+            var card = document.getElementById("q-card-" + cardIdx);
+            var options = card.querySelectorAll(".option-item");
+            
+            // Remove selection class from all option items in this card
+            options.forEach(function(opt) {
+                opt.classList.remove("selected");
+            });
+
+            // Add selected class to chosen element
+            options[optIdx].classList.add("selected");
+
+            // Tick radio input
+            options[optIdx].querySelector("input").checked = true;
+        }
+
+        function nextQuestion() {
+            // Verify if question is answered before moving forward
+            var activeCard = document.getElementById("q-card-" + currentQuestionIdx);
+            var selectedRadio = activeCard.querySelector("input:checked");
+            
+            if (!selectedRadio) {
+                alert("Please select an answer before continuing.");
+                return;
+            }
+
+            if (currentQuestionIdx < totalQuestions - 1) {
+                showQuestion(currentQuestionIdx + 1);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIdx > 0) {
+                showQuestion(currentQuestionIdx - 1);
+            }
+        }
+    </script>
+</body>
+</html>

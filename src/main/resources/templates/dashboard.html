@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MindPlace AI</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="/dashboard" class="logo">
+                <span>🧠</span> MindPlace AI
+            </a>
+            <ul class="nav-links">
+                <li><a href="/dashboard" class="active">Dashboard</a></li>
+                <li><a href="/palace/create">Create Palace</a></li>
+                <li><a href="/progress">Progress</a></li>
+                <li><a href="/revision">Revision</a></li>
+                <li><a href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <div class="dashboard-header">
+            <div class="welcome-msg">
+                <h2>Welcome back, <span th:text="${user.fullName}">Student</span>!</h2>
+                <p>Ready to continue your spatial learning journey?</p>
+            </div>
+            <a href="/palace/create" class="btn btn-primary">
+                <span>+</span> Create Memory Palace
+            </a>
+        </div>
+
+        <!-- Statistics Grid -->
+        <div class="stats-grid">
+            <div class="glass-panel stat-card">
+                <div class="stat-num" th:text="${stats.totalPalaces}">0</div>
+                <div class="stat-label">Total Palaces</div>
+            </div>
+            <div class="glass-panel stat-card">
+                <div class="stat-num" th:text="${stats.conceptsLearned}">0</div>
+                <div class="stat-label">Concepts Learned</div>
+            </div>
+            <div class="glass-panel stat-card">
+                <div class="stat-num" th:text="${stats.quizzesCompleted}">0</div>
+                <div class="stat-label">Quizzes Taken</div>
+            </div>
+            <div class="glass-panel stat-card">
+                <div class="stat-num" th:text="${#numbers.formatDecimal(stats.averageScore, 1, 0)} + '%'">0%</div>
+                <div class="stat-label">Avg Quiz Score</div>
+            </div>
+            <div class="glass-panel stat-card">
+                <div class="stat-num" th:text="${stats.streak} + '🔥'">0🔥</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+        </div>
+
+        <!-- Error / Warning Messages -->
+        <div th:if="${param.error}" class="alert alert-danger" style="margin-bottom: 30px;">
+            <span>⚠️</span>
+            <span th:text="${param.error}">Error explanation</span>
+        </div>
+
+        <!-- Memory Palaces Section -->
+        <h3 class="mb-20" style="font-size: 22px; font-weight: 700;">My Memory Palaces</h3>
+        
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(palaces)}" class="glass-panel text-center" style="padding: 60px 40px; margin-bottom: 40px;">
+            <span style="font-size: 48px; display: block; margin-bottom: 15px;">🏰</span>
+            <h4 style="font-size: 20px; font-weight: 700; margin-bottom: 10px;">No Memory Palaces Yet</h4>
+            <p style="color: var(--text-secondary); max-width: 500px; margin: 0 auto 25px auto;">Build your first interactive memory palace by entering a topic or uploading your study materials.</p>
+            <a href="/palace/create" class="btn btn-primary">Create Palace</a>
+        </div>
+
+        <!-- Palaces Cards Grid -->
+        <div class="palaces-grid" th:unless="${#lists.isEmpty(palaces)}">
+            <div th:each="palace : ${palaces}" class="glass-panel palace-card" style="padding: 25px;">
+                <div>
+                    <div class="palace-title" th:text="${palace.topicName}">Topic Name</div>
+                    <div class="palace-desc" th:text="${palace.description}">Description</div>
+                </div>
+                
+                <div>
+                    <div class="progress-container">
+                        <div class="progress-label-wrap">
+                            <span th:text="${palace.getTotalConceptsCount()} + ' Concepts'">0 Concepts</span>
+                            <span th:text="${#numbers.formatDecimal(palace.progressPercentage, 1, 0)} + '%'">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" th:style="'width: ' + ${palace.progressPercentage} + '%'"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px; margin-top: 15px;">
+                        <a th:href="@{/palace/view/{id}(id=${palace.id})}" class="btn btn-secondary w-100 btn-sm">Explore Palace</a>
+                        <a th:href="@{/quiz/{id}(id=${palace.id})}" class="btn btn-primary w-100 btn-sm">Take Quiz</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MindPlace AI. Built for CS final-year project viva demonstration.</p>
+    </footer>
+
+</body>
+</html>

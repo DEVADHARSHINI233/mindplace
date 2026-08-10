@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindPlace AI - Turn Your Knowledge Into a World You Can Remember</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta name="description" content="MindPlace AI transforms your academic study material into interactive 2D memory palaces for personalized learning. Use the method of loci to boost retention.">
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <span>🧠</span> MindPlace AI
+            </a>
+            <ul class="nav-links">
+                <li><a href="/login">Login</a></li>
+                <li><a href="/register" class="btn btn-primary">Get Started</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Turn Your Knowledge Into a World You Can Remember.</h1>
+        <p>MindPlace AI transforms your study notes and textbooks into interactive 2D memory palaces, assigning spatial visual anchors to concepts for effortless, permanent recall.</p>
+        <div class="hero-btns">
+            <a href="/register" class="btn btn-primary">Get Started Now</a>
+            <a href="/demo" class="btn btn-secondary">Explore Demo ⚡</a>
+        </div>
+    </section>
+
+    <main>
+        <!-- Mockup Visual Palace -->
+        <h2 class="section-title">Experience the Memory Palace</h2>
+        <div class="glass-panel text-center" style="padding: 40px; margin-bottom: 80px;">
+            <p class="mb-20" style="color: var(--text-secondary);">Click on the objects below to preview how our spatial memory anchors map to core concepts.</p>
+            
+            <div class="rooms-grid-layout" style="max-width: 700px; margin: 0 auto;">
+                <div class="room-block" onclick="showMockupInfo('Stack', '📚 Stack of Books', 'Imagine a stack of books on your desk. The last book placed on top is the first book removed.', 'LIFO Principle (Last In, First Out)')">
+                    <div class="room-anchor-icon">📚</div>
+                    <div class="room-name">Stack Room</div>
+                    <div class="room-concept-lbl">Anchor: Books</div>
+                </div>
+                <div class="room-block" onclick="showMockupInfo('Queue', '🚶 People waiting in line', 'Imagine a line of people waiting for tickets. The first person to stand in line gets served first.', 'FIFO Principle (First In, First Out)')">
+                    <div class="room-anchor-icon">🚶</div>
+                    <div class="room-name">Queue Room</div>
+                    <div class="room-concept-lbl">Anchor: People Line</div>
+                </div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div id="mockup-panel" class="glass-card" style="display: none; max-width: 500px; margin: 30px auto 0 auto; text-align: left; border-color: rgba(6, 182, 212, 0.3);">
+                <h3 id="mockup-concept" style="color: var(--accent-cyan); font-size: 22px; margin-bottom: 10px;">Concept</h3>
+                <p class="concept-section-title">Memory Anchor</p>
+                <div class="memory-anchor-box" style="margin-bottom: 15px;">
+                    <div class="anchor-text"><span id="mockup-anchor">Anchor</span></div>
+                </div>
+                <p class="concept-section-title">Memory Trick</p>
+                <p id="mockup-trick" style="font-size: 14px; font-style: italic; color: #cbd5e1; margin-bottom: 10px;">Trick</p>
+                <p class="concept-section-title">Explanation</p>
+                <p id="mockup-explanation" style="font-size: 14px; color: var(--text-secondary);">Explanation</p>
+            </div>
+        </div>
+
+        <!-- Section: How it works -->
+        <h2 class="section-title">How It Works</h2>
+        <div class="features-grid">
+            <div class="glass-card">
+                <div class="feature-icon">📝</div>
+                <h3>1. Input a Topic</h3>
+                <p style="color: var(--text-secondary); margin-top: 10px; font-size: 14px;">Enter any concept (e.g., "Data Structures") or upload custom text study material.</p>
+            </div>
+            <div class="glass-card">
+                <div class="feature-icon">🧠</div>
+                <h3>2. Extract & Map</h3>
+                <p style="color: var(--text-secondary); margin-top: 10px; font-size: 14px;">Our engine structures notes into virtual rooms and assigns unique visual anchors to each core concept.</p>
+            </div>
+            <div class="glass-card">
+                <div class="feature-icon">🎮</div>
+                <h3>3. Explore & Learn</h3>
+                <p style="color: var(--text-secondary); margin-top: 10px; font-size: 14px;">Walk through your 2D palace, click anchors, read customized memory tricks, and master topics.</p>
+            </div>
+        </div>
+
+        <!-- Section: Features -->
+        <h2 class="section-title">Key Features</h2>
+        <div class="features-grid">
+            <div class="glass-card">
+                <div class="feature-icon">✨</div>
+                <h3>Optional AI Generation</h3>
+                <p style="color: var(--text-secondary); margin-top: 10px; font-size: 14px;">Automatically decompose massive study notes into structured rooms, anchors, and tricks using advanced LLMs.</p>
+            </div>
+            <div class="glass-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Offline Demo Mode</h3>
+                <p style="color: var(--text-secondary); margin-top: 10px; font-size: 14px;">No API keys? No problem. Access rich pre-generated palaces for standard subjects like OS, DSA, Networks, Java, and DBMS.</p>
+            </div>
+            <div class="glass-card">
+                <div class="feature-icon">✏️</div>
+                <h3>Adaptive Quizzes</h3>
+                <p style="color: var(--text-secondary); margin-top: 10px; font-size: 14px;">Take quizzes on your generated palace. The system tracks your performance at the concept level.</p>
+            </div>
+            <div class="glass-card">
+                <div class="feature-icon">🔁</div>
+                <h3>Spaced Repetition</h3>
+                <p style="color: var(--text-secondary); margin-top: 10px; font-size: 14px;">The system automatically identifies weak concepts and schedules them in your personalized revision board.</p>
+            </div>
+        </div>
+
+        <!-- Section: Why MindPlace -->
+        <h2 class="section-title">Why MindPlace AI?</h2>
+        <div class="glass-panel" style="padding: 40px; margin-bottom: 80px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+                <div>
+                    <h3 style="margin-bottom: 12px; color: var(--accent-primary);">Traditional Learning</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 10px;">❌ Rote learning and passive reading</p>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 10px;">❌ Textbooks and massive, confusing PDFs</p>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 10px;">❌ Forgetting concepts in days</p>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 10px;">❌ Disorganized quizzes and scores</p>
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 12px; color: var(--accent-success);">MindPlace System</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 10px;">✅ Spatial associations using the Method of Loci</p>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 10px;">✅ Interactive 2D layout mapping to objects</p>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 10px;">✅ Mnemonics, anchors, and tricks for permanent memory</p>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 10px;">✅ Active tracking of weak concepts automatically</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: CTA -->
+        <div class="glass-panel text-center" style="padding: 60px 40px; margin-bottom: 60px; background: linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(168,85,247,0.1) 100%); border-color: rgba(99,102,241,0.3);">
+            <h2 style="font-size: 36px; font-weight: 800; margin-bottom: 15px;">Ready to Master Your Subjects?</h2>
+            <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 30px auto; font-size: 16px;">Create your personal account, set up customized topics, and start visualizing your learning today.</p>
+            <a href="/register" class="btn btn-primary" style="padding: 12px 30px; font-size: 16px;">Build Your First Palace</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MindPlace AI. Built for CS final-year project viva demonstration.</p>
+    </footer>
+
+    <script>
+        function showMockupInfo(concept, anchor, trick, explanation) {
+            document.getElementById('mockup-panel').style.display = 'block';
+            document.getElementById('mockup-concept').innerText = concept;
+            document.getElementById('mockup-anchor').innerText = anchor;
+            document.getElementById('mockup-trick').innerText = trick;
+            document.getElementById('mockup-explanation').innerText = explanation;
+        }
+    </script>
+</body>
+</html>
