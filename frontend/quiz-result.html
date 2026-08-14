@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Result - MindPlace AI</title>
+    <link class="stylesheet" href="css/style.css" th:href="@{/css/style.css}">
+    <!-- Fix path from class to rel -->
+    <link rel="stylesheet" href="css/style.css" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Navigation Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span>🧠</span> MindPlace AI
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" th:href="@{/dashboard}" class="nav-item"><span class="nav-icon">🏠</span> Home</a>
+                <a href="dashboard.html" th:href="@{/dashboard}" class="nav-item"><span class="nav-icon">🏰</span> My Places</a>
+                <a href="create-place.html" th:href="@{/place/create}" class="nav-item"><span class="nav-icon">➕</span> Create New Place</a>
+                <a href="progress.html" th:href="@{/progress}" class="nav-item"><span class="nav-icon">📈</span> Progress</a>
+                <a href="revision.html" th:href="@{/revision}" class="nav-item"><span class="nav-icon">🔁</span> Revision</a>
+                <a href="quiz.html" class="nav-item active"><span class="nav-icon">📝</span> Quizzes</a>
+                <a href="#" class="nav-item"><span class="nav-icon">⚙️</span> Settings</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-avatar">D</div>
+                <div class="user-info">
+                    <span class="user-name">Deva</span>
+                    <span class="user-status">Keep learning!</span>
+                </div>
+                <a href="index.html" th:href="@{/logout}" class="btn-logout" title="Logout">🚪</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="glass-panel result-card" style="max-width: 600px; margin: 40px auto; padding: 40px; text-align: center;">
+                <span style="font-size: 56px; display: block; margin-bottom: 20px;">🏆</span>
+                <h2 class="mb-20">Quiz Completed!</h2>
+
+                <!-- Circle Score Card -->
+                <div class="score-circle">
+                    <div class="score-num" th:text="${attempt.score} + '/' + ${attempt.totalQuestions}">5/5</div>
+                    <div class="score-lbl">Correct Answers</div>
+                </div>
+
+                <div style="font-size: 20px; font-weight: 700; margin-bottom: 10px;" th:text="${#numbers.formatDecimal(attempt.percentage, 1, 0)} + '% Score'">100% Score</div>
+                
+                <!-- Conditional Success Messages -->
+                <div th:if="${attempt.percentage >= 80}" style="color: var(--accent-success); font-weight: 600; margin-bottom: 30px;">
+                    🎉 Excellent! You have mastered these memory anchors. Keep it up!
+                </div>
+                <div th:if="${attempt.percentage >= 60 and attempt.percentage < 80}" style="color: var(--accent-warning); font-weight: 600; margin-bottom: 30px;">
+                    👍 Good effort! Review your weak anchors to reach 100% mastery.
+                </div>
+                <div th:if="${attempt.percentage < 60}" style="color: var(--accent-danger); font-weight: 600; margin-bottom: 30px;">
+                    ⚠️ You need revision on these concepts. Revisit the rooms to strengthen your memory connections.
+                </div>
+
+                <!-- Action buttons -->
+                <div class="flex flex-column gap-10" style="margin-top: 20px;">
+                    <a href="place.html" th:href="@{/place/view/{id}(id=${place.id})}" class="btn btn-primary">Re-enter Memory Place 🏰</a>
+                    <div class="flex gap-10" style="display: flex; gap: 10px;">
+                        <a href="revision.html" th:href="@{/revision}" class="btn btn-secondary w-100">View Revision Plan 🔁</a>
+                        <a href="dashboard.html" th:href="@{/dashboard}" class="btn btn-secondary w-100">Go to Dashboard 🏠</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer inside main content -->
+            <footer>
+                <p>&copy; 2026 MindPlace AI. Built for CS final-year project viva demonstration.</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        var isStaticMode = window.location.pathname.endsWith('.html') || window.location.protocol === 'file:' || window.location.port === '5500';
+        if (isStaticMode) {
+            // Update score
+            var scoreNum = document.querySelector('.score-num');
+            if (scoreNum) {
+                scoreNum.innerText = '5/5';
+            }
+            var scorePct = document.querySelector('.result-card > div[th\\:text*="percentage"]');
+            if (scorePct) {
+                scorePct.innerText = '100% Score';
+            }
+            
+            // Show correct success message statically
+            var msgs = document.querySelectorAll('.result-card > div[th\\:if]');
+            if (msgs.length >= 3) {
+                msgs[0].style.display = 'block'; // 100% success
+                msgs[1].style.display = 'none';
+                msgs[2].style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
