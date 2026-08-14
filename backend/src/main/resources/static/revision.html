@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Revision Plan - MindPlace AI</title>
+    <link class="stylesheet" href="css/style.css" th:href="@{/css/style.css}">
+    <!-- Fix path from class to rel -->
+    <link rel="stylesheet" href="css/style.css" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Navigation Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span>🧠</span> MindPlace AI
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" th:href="@{/dashboard}" class="nav-item"><span class="nav-icon">🏠</span> Home</a>
+                <a href="dashboard.html" th:href="@{/dashboard}" class="nav-item"><span class="nav-icon">🏰</span> My Places</a>
+                <a href="create-place.html" th:href="@{/place/create}" class="nav-item"><span class="nav-icon">➕</span> Create New Place</a>
+                <a href="progress.html" th:href="@{/progress}" class="nav-item"><span class="nav-icon">📈</span> Progress</a>
+                <a href="revision.html" th:href="@{/revision}" class="nav-item active"><span class="nav-icon">🔁</span> Revision</a>
+                <a href="quiz.html" class="nav-item"><span class="nav-icon">📝</span> Quizzes</a>
+                <a href="#" class="nav-item"><span class="nav-icon">⚙️</span> Settings</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-avatar">D</div>
+                <div class="user-info">
+                    <span class="user-name">Deva</span>
+                    <span class="user-status">Keep learning!</span>
+                </div>
+                <a href="index.html" th:href="@{/logout}" class="btn-logout" title="Logout">🚪</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="welcome-msg mb-40">
+                <h2>Spaced Repetition Revision Plan</h2>
+                <p>We classify concepts based on quiz performance. Focus on red items first to improve retention.</p>
+            </div>
+
+            <!-- Empty State warning if all lists are empty -->
+            <div th:if="${#lists.isEmpty(needsRevision) and #lists.isEmpty(improving) and #lists.isEmpty(mastered)}" 
+                 class="glass-panel text-center" style="padding: 60px 40px; margin-bottom: 40px;">
+                <span style="font-size: 48px; display: block; margin-bottom: 15px;">🔁</span>
+                <h4 style="font-size: 20px; font-weight: 700; margin-bottom: 10px;">Revision Board Empty</h4>
+                <p style="color: var(--text-secondary); max-width: 500px; margin: 0 auto 25px auto;">
+                    Your personalized spaced repetition card board will populate automatically once you complete a quiz.
+                </p>
+                <a href="dashboard.html" th:href="@{/dashboard}" class="btn btn-primary">Go to Dashboard</a>
+            </div>
+
+            <!-- Revision Kanban Board Grid -->
+            <div class="revision-grid" th:unless="${#lists.isEmpty(needsRevision) and #lists.isEmpty(improving) and #lists.isEmpty(mastered)}">
+                
+                <!-- Column 1: Needs Revision (Red) -->
+                <div class="revision-col">
+                    <div class="revision-col-title" style="color: var(--accent-danger);">
+                        <span>🔴</span> Needs Revision
+                        <span class="revision-col-count" th:text="${needsRevision.size()}">0</span>
+                    </div>
+                    
+                    <div class="revision-list">
+                        <div th:each="item : ${needsRevision}" class="glass-panel revision-item" style="border-left: 4px solid var(--accent-danger);">
+                            <div class="revision-item-head">
+                                <span class="revision-item-name" th:text="${item.concept.name}">Concept Name</span>
+                                <span class="revision-item-score" style="color: var(--accent-danger);" th:text="${#numbers.formatDecimal(item.lastScore, 1, 0)} + '%'">45%</span>
+                            </div>
+                            <div class="revision-item-details">
+                                <span style="display: block; margin-bottom: 5px; font-weight: 600;" th:text="'Anchor: ' + ${item.concept.memoryAnchor}">
+                                    Anchor Description
+                                </span>
+                                <span th:text="${item.concept.room.place.topicName}">Place Name</span>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <a th:href="@{/place/view/{id}(id=${item.concept.room.place.id})}" class="btn btn-secondary btn-sm w-100">Review Room</a>
+                                <a th:href="@{/quiz/{id}(id=${item.concept.room.place.id})}" class="btn btn-primary btn-sm w-100">Practice</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 2: Improving (Yellow) -->
+                <div class="revision-col">
+                    <div class="revision-col-title" style="color: var(--accent-warning);">
+                        <span>🟡</span> Improving
+                        <span class="revision-col-count" th:text="${improving.size()}">0</span>
+                    </div>
+                    
+                    <div class="revision-list">
+                        <div th:each="item : ${improving}" class="glass-panel revision-item" style="border-left: 4px solid var(--accent-warning);">
+                            <div class="revision-item-head">
+                                <span class="revision-item-name" th:text="${item.concept.name}">Concept Name</span>
+                                <span class="revision-item-score" style="color: var(--accent-warning);" th:text="${#numbers.formatDecimal(item.lastScore, 1, 0)} + '%'">65%</span>
+                            </div>
+                            <div class="revision-item-details">
+                                <span style="display: block; margin-bottom: 5px; font-weight: 600;" th:text="'Anchor: ' + ${item.concept.memoryAnchor}">
+                                    Anchor Description
+                                </span>
+                                <span th:text="${item.concept.room.place.topicName}">Place Name</span>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <a th:href="@{/place/view/{id}(id=${item.concept.room.place.id})}" class="btn btn-secondary btn-sm w-100">Review Room</a>
+                                <a th:href="@{/quiz/{id}(id=${item.concept.room.place.id})}" class="btn btn-primary btn-sm w-100">Practice</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 3: Mastered (Green) -->
+                <div class="revision-col">
+                    <div class="revision-col-title" style="color: var(--accent-success);">
+                        <span>🟢</span> Mastered
+                        <span class="revision-col-count" th:text="${mastered.size()}">0</span>
+                    </div>
+                    
+                    <div class="revision-list">
+                        <div th:each="item : ${mastered}" class="glass-panel revision-item" style="border-left: 4px solid var(--accent-success);">
+                            <div class="revision-item-head">
+                                <span class="revision-item-name" th:text="${item.concept.name}">Concept Name</span>
+                                <span class="revision-item-score" style="color: var(--accent-success);" th:text="${#numbers.formatDecimal(item.lastScore, 1, 0)} + '%'">90%</span>
+                            </div>
+                            <div class="revision-item-details">
+                                <span style="display: block; margin-bottom: 5px; font-weight: 600;" th:text="'Anchor: ' + ${item.concept.memoryAnchor}">
+                                    Anchor Description
+                                </span>
+                                <span th:text="${item.concept.room.place.topicName}">Place Name</span>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <a th:href="@{/place/view/{id}(id=${item.concept.room.place.id})}" class="btn btn-secondary btn-sm w-100">Review Room</a>
+                                <a th:href="@{/quiz/{id}(id=${item.concept.room.place.id})}" class="btn btn-primary btn-sm w-100">Practice</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+
+            <!-- Footer inside main content -->
+            <footer>
+                <p>&copy; 2026 MindPlace AI. Built for CS final-year project viva demonstration.</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        var isStaticMode = window.location.pathname.endsWith('.html') || window.location.protocol === 'file:' || window.location.port === '5500';
+        if (isStaticMode) {
+            // Hide empty state
+            var emptyState = document.querySelector('div[th\\:if*="isEmpty(needsRevision)"]');
+            if (emptyState) {
+                emptyState.style.display = 'none';
+            }
+
+            // Get the grid
+            var grid = document.querySelector('.revision-grid');
+            if (grid) {
+                var columns = grid.children;
+                if (columns.length >= 3) {
+                    // Column 1: Needs Revision
+                    columns[0].innerHTML = `
+                        <div class="revision-col-title" style="color: var(--accent-danger);">
+                            <span>🔴</span> Needs Revision
+                            <span class="revision-col-count">1</span>
+                        </div>
+                        <div class="revision-list">
+                            <div class="glass-panel revision-item" style="border-left: 4px solid var(--accent-danger); padding: 20px;">
+                                <div class="revision-item-head" style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span class="revision-item-name" style="font-weight: 700;">File Management</span>
+                                    <span class="revision-item-score" style="color: var(--accent-danger); font-weight: 700;">50%</span>
+                                </div>
+                                <div class="revision-item-details" style="color: var(--text-secondary); font-size: 12px; margin-bottom: 12px;">
+                                    <span style="display: block; margin-bottom: 5px; font-weight: 600;">
+                                        Anchor: Secure Steel File Cabinet
+                                    </span>
+                                    Place: Operating System
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="place.html" class="btn btn-secondary btn-sm w-100">Review Room</a>
+                                    <a href="quiz.html" class="btn btn-primary btn-sm w-100">Practice</a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    // Column 2: Improving
+                    columns[1].innerHTML = `
+                        <div class="revision-col-title" style="color: var(--accent-warning);">
+                            <span>🟡</span> Improving
+                            <span class="revision-col-count">2</span>
+                        </div>
+                        <div class="revision-list">
+                            <div class="glass-panel revision-item" style="border-left: 4px solid var(--accent-warning); padding: 20px;">
+                                <div class="revision-item-head" style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span class="revision-item-name" style="font-weight: 700;">I/O Management</span>
+                                    <span class="revision-item-score" style="color: var(--accent-warning); font-weight: 700;">60%</span>
+                                </div>
+                                <div class="revision-item-details" style="color: var(--text-secondary); font-size: 12px; margin-bottom: 12px;">
+                                    <span style="display: block; margin-bottom: 5px; font-weight: 600;">
+                                        Anchor: Office Printer & Peripherals
+                                    </span>
+                                    Place: Operating System
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="place.html" class="btn btn-secondary btn-sm w-100">Review Room</a>
+                                    <a href="quiz.html" class="btn btn-primary btn-sm w-100">Practice</a>
+                                </div>
+                            </div>
+                            <div class="glass-panel revision-item" style="border-left: 4px solid var(--accent-warning); padding: 20px;">
+                                <div class="revision-item-head" style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span class="revision-item-name" style="font-weight: 700;">CPU Scheduling</span>
+                                    <span class="revision-item-score" style="color: var(--accent-warning); font-weight: 700;">70%</span>
+                                </div>
+                                <div class="revision-item-details" style="color: var(--text-secondary); font-size: 12px; margin-bottom: 12px;">
+                                    <span style="display: block; margin-bottom: 5px; font-weight: 600;">
+                                        Anchor: Glowing CPU Processor Unit
+                                    </span>
+                                    Place: Operating System
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="place.html" class="btn btn-secondary btn-sm w-100">Review Room</a>
+                                    <a href="quiz.html" class="btn btn-primary btn-sm w-100">Practice</a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    // Column 3: Mastered
+                    columns[2].innerHTML = `
+                        <div class="revision-col-title" style="color: var(--accent-success);">
+                            <span>🟢</span> Mastered
+                            <span class="revision-col-count">2</span>
+                        </div>
+                        <div class="revision-list">
+                            <div class="glass-panel revision-item" style="border-left: 4px solid var(--accent-success); padding: 20px;">
+                                <div class="revision-item-head" style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span class="revision-item-name" style="font-weight: 700;">Process Management</span>
+                                    <span class="revision-item-score" style="color: var(--accent-success); font-weight: 700;">100%</span>
+                                </div>
+                                <div class="revision-item-details" style="color: var(--text-secondary); font-size: 12px; margin-bottom: 12px;">
+                                    <span style="display: block; margin-bottom: 5px; font-weight: 600;">
+                                        Anchor: Computer Monitor (Flowchart)
+                                    </span>
+                                    Place: Operating System
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="place.html" class="btn btn-secondary btn-sm w-100">Review Room</a>
+                                    <a href="quiz.html" class="btn btn-primary btn-sm w-100">Practice</a>
+                                </div>
+                            </div>
+                            <div class="glass-panel revision-item" style="border-left: 4px solid var(--accent-success); padding: 20px;">
+                                <div class="revision-item-head" style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span class="revision-item-name" style="font-weight: 700;">Memory Management</span>
+                                    <span class="revision-item-score" style="color: var(--accent-success); font-weight: 700;">100%</span>
+                                </div>
+                                <div class="revision-item-details" style="color: var(--text-secondary); font-size: 12px; margin-bottom: 12px;">
+                                    <span style="display: block; margin-bottom: 5px; font-weight: 600;">
+                                        Anchor: Filing Bookshelf Storage
+                                    </span>
+                                    Place: Operating System
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="place.html" class="btn btn-secondary btn-sm w-100">Review Room</a>
+                                    <a href="quiz.html" class="btn btn-primary btn-sm w-100">Practice</a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

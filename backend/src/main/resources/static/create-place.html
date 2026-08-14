@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Memory Place - MindPlace AI</title>
+    <link rel="stylesheet" href="css/style.css" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Navigation Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span>🧠</span> MindPlace AI
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" th:href="@{/dashboard}" class="nav-item"><span class="nav-icon">🏠</span> Home</a>
+                <a href="dashboard.html" th:href="@{/dashboard}" class="nav-item"><span class="nav-icon">🏰</span> My Places</a>
+                <a href="create-place.html" th:href="@{/place/create}" class="nav-item active"><span class="nav-icon">➕</span> Create New Place</a>
+                <a href="progress.html" th:href="@{/progress}" class="nav-item"><span class="nav-icon">📈</span> Progress</a>
+                <a href="revision.html" th:href="@{/revision}" class="nav-item"><span class="nav-icon">🔁</span> Revision</a>
+                <a href="quiz.html" class="nav-item"><span class="nav-icon">📝</span> Quizzes</a>
+                <a href="#" class="nav-item"><span class="nav-icon">⚙️</span> Settings</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-avatar">D</div>
+                <div class="user-info">
+                    <span class="user-name">Deva</span>
+                    <span class="user-status">Keep learning!</span>
+                </div>
+                <a href="index.html" th:href="@{/logout}" class="btn-logout" title="Logout">🚪</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="dashboard-header" style="margin-bottom: 25px;">
+                <div class="welcome-msg">
+                    <h2>Create Memory Place</h2>
+                    <p>Provide a topic or paste study notes to construct a new virtual palace space.</p>
+                </div>
+            </div>
+
+            <div class="glass-panel" style="max-width: 700px; margin: 0 auto; padding: 40px;">
+                <!-- Error message if any -->
+                <div th:if="${error}" class="alert alert-danger" style="display: none;" th:style="'display: flex;'">
+                    <span>⚠️</span>
+                    <span th:text="${error}">Error message</span>
+                </div>
+
+                <form action="dashboard.html" th:action="@{/place/create}" method="post" enctype="multipart/form-data" onsubmit="showLoader(event)">
+                    <div class="form-group">
+                        <label for="topicName">Topic Name</label>
+                        <input type="text" id="topicName" name="topicName" class="form-control" placeholder="e.g. Data Structures, DBMS, Operating Systems" required>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-top: 5px;">Type one of our preloaded demo topics (DBMS, Computer Networks, Java Programming, Operating Systems) to get structured offline places immediately!</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studyMaterial">Study Material (Text Notes)</label>
+                        <textarea id="studyMaterial" name="studyMaterial" class="form-control" rows="6" placeholder="Paste your study notes or reference text here..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fileUpload">Or Upload Notes File (.txt)</label>
+                        <input type="file" id="fileUpload" name="fileUpload" class="form-control" accept=".txt">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100" style="margin-top: 20px; padding: 14px; font-size: 16px;">Generate Memory Place 🚀</button>
+                </form>
+            </div>
+
+            <!-- Footer inside main content -->
+            <footer>
+                <p>&copy; 2026 MindPlace AI. Built for CS final-year project viva demonstration.</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loader" class="loader-overlay">
+        <div class="spinner"></div>
+        <div id="loader-status" class="loader-status">Analyzing your material...</div>
+        <div id="loader-sub" class="loader-sub">Reading notes context...</div>
+    </div>
+
+    <script>
+        var statuses = [
+            { main: "Analyzing your material...", sub: "Reading notes context and parsing topics..." },
+            { main: "Extracting core academic concepts...", sub: "Filtering definitions, actions, and code structures..." },
+            { main: "Creating virtual place rooms...", sub: "Mapping nodes into visual rooms layout..." },
+            { main: "Structuring memory anchors...", sub: "Creating spatial visual objects and memory tricks..." },
+            { main: "Generating custom quiz questions...", sub: "Formulating adaptive multiple-choice evaluations..." },
+            { main: "Finalizing your Memory Place...", sub: "Assembling details panel and maps..." }
+        ];
+
+        var hasSubmitted = false;
+        function showLoader(e) {
+            var isStaticMode = window.location.pathname.endsWith('.html') || window.location.protocol === 'file:' || window.location.port === '5500';
+            if (isStaticMode && e) {
+                e.preventDefault();
+            }
+            if (hasSubmitted) return;
+            hasSubmitted = true;
+            document.getElementById("loader").style.display = "flex";
+            var statusIdx = 0;
+            
+            var interval = setInterval(function() {
+                if (statusIdx < statuses.length - 1) {
+                    statusIdx++;
+                    document.getElementById("loader-status").innerText = statuses[statusIdx].main;
+                    document.getElementById("loader-sub").innerText = statuses[statusIdx].sub;
+                } else {
+                    clearInterval(interval);
+                    if (isStaticMode) {
+                        window.location.href = "place.html";
+                    }
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

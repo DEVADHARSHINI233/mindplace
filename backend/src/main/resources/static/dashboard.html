@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MindPlace AI</title>
+    <link rel="stylesheet" href="css/style.css" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Navigation Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span>🧠</span> MindPlace AI
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" th:href="@{/dashboard}" class="nav-item active"><span class="nav-icon">🏠</span> Home</a>
+                <a href="dashboard.html" th:href="@{/dashboard}" class="nav-item"><span class="nav-icon">🏰</span> My Places</a>
+                <a href="create-place.html" th:href="@{/place/create}" class="nav-item"><span class="nav-icon">➕</span> Create New Place</a>
+                <a href="progress.html" th:href="@{/progress}" class="nav-item"><span class="nav-icon">📈</span> Progress</a>
+                <a href="revision.html" th:href="@{/revision}" class="nav-item"><span class="nav-icon">🔁</span> Revision</a>
+                <a href="quiz.html" class="nav-item"><span class="nav-icon">📝</span> Quizzes</a>
+                <a href="#" class="nav-item"><span class="nav-icon">⚙️</span> Settings</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-avatar">D</div>
+                <div class="user-info">
+                    <span class="user-name">Deva</span>
+                    <span class="user-status">Keep learning!</span>
+                </div>
+                <a href="index.html" th:href="@{/logout}" class="btn-logout" title="Logout">🚪</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Section -->
+            <div class="dashboard-header">
+                <div class="welcome-msg">
+                    <h2>Welcome back, <span th:text="${user.fullName}">Deva</span>! 👋</h2>
+                    <p>Continue your journey of turning knowledge into places you'll never forget.</p>
+                </div>
+                <a href="create-place.html" th:href="@{/place/create}" class="btn btn-primary">
+                    <span>+</span> Create New Place
+                </a>
+            </div>
+
+            <!-- Statistics Grid -->
+            <div class="stats-grid">
+                <div class="glass-panel stat-card">
+                    <div class="stat-num" th:text="${stats.totalPlaces}">0</div>
+                    <div class="stat-label">Total Places</div>
+                </div>
+                <div class="glass-panel stat-card">
+                    <div class="stat-num" th:text="${stats.conceptsLearned}">0</div>
+                    <div class="stat-label">Concepts Learned</div>
+                </div>
+                <div class="glass-panel stat-card">
+                    <div class="stat-num" th:text="${stats.quizzesCompleted}">0</div>
+                    <div class="stat-label">Quizzes Taken</div>
+                </div>
+                <div class="glass-panel stat-card">
+                    <div class="stat-num" th:text="${#numbers.formatDecimal(stats.averageScore, 1, 0)} + '%'">0%</div>
+                    <div class="stat-label">Avg Quiz Score</div>
+                </div>
+                <div class="glass-panel stat-card">
+                    <div class="stat-num" th:text="${stats.streak} + '🔥'">0🔥</div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+            </div>
+
+            <!-- Error / Warning Messages -->
+            <div th:if="${param.error}" class="alert alert-danger" style="margin-bottom: 30px; display: none;" th:style="'margin-bottom: 30px; display: flex;'">
+                <span>⚠️</span>
+                <span th:text="${param.error}">Error explanation</span>
+            </div>
+
+            <!-- Featured Memory Palace Section -->
+            <div class="palace-container-card" th:unless="${#lists.isEmpty(places)}">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h3 style="font-size: 22px; font-weight: 800;" th:text="'Your Memory Palace: ' + ${places[0].topicName}">Your Memory Palace: Operating System</h3>
+                        <p style="color: var(--text-secondary); font-size: 14px; margin-top: 4px;">Explore the spatial anchors you've created for this topic.</p>
+                    </div>
+                    <a href="place.html" th:href="@{/place/view/{id}(id=${places[0].id})}" class="btn btn-primary">Enter Palace 🏰</a>
+                </div>
+                
+                <div class="palace-image-wrapper">
+                    <!-- If Operating Systems, render the study room image and hotspots -->
+                    <div th:if="${#strings.contains(#strings.toLowerCase(places[0].topicName), 'operating') || #strings.contains(#strings.toLowerCase(places[0].topicName), 'os')}" style="position: relative; width: 100%;">
+                        <img src="assets/images/os_palace.jpg" alt="Memory Palace" class="palace-image" style="width: 100%; display: block;">
+                        
+                        <!-- Dynamic hotspots (Spring Boot runtime) -->
+                        <div th:each="room, iter : ${places[0].rooms}" 
+                             th:if="${iter.index < 5}"
+                             class="palace-hotspot" 
+                             th:classappend="'hotspot-' + ${
+                                 iter.index == 0 ? 'process' :
+                                 iter.index == 1 ? 'memory' :
+                                 iter.index == 2 ? 'cpu' :
+                                 iter.index == 3 ? 'file' : 'io'
+                             }"
+                             th:onclick="'location.href=\'/place/view/' + ${places[0].id} + '\''">
+                            <span th:text="${iter.count}">1</span> <span th:text="${room.concepts[0].name}">Concept Name</span>
+                        </div>
+                    </div>
+                    
+                    <!-- If other study topics, render a premium abstract neon-gradient card header instead of random online photos -->
+                    <div th:unless="${#strings.contains(#strings.toLowerCase(places[0].topicName), 'operating') || #strings.contains(#strings.toLowerCase(places[0].topicName), 'os')}" 
+                         style="width: 100%; height: 260px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(236, 72, 153, 0.1) 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 12px; gap: 15px;">
+                        <span style="font-size: 55px; filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.5));">🏰</span>
+                        <h4 style="font-size: 22px; font-weight: 800; background: linear-gradient(to right, #f8fafc, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" th:text="${places[0].topicName}">DBMS</h4>
+                        <p style="color: var(--text-secondary); font-size: 13px; font-weight: 500;">Your virtual memory place is fully generated and ready to explore.</p>
+                    </div>
+
+                    <!-- Static hotspots (removed on Server) -->
+                    <div th:remove="all" class="palace-hotspot hotspot-process" onclick="location.href='place.html'">
+                        <span>1</span> Process Management
+                    </div>
+                    <div th:remove="all" class="palace-hotspot hotspot-memory" onclick="location.href='place.html'">
+                        <span>2</span> Memory Management
+                    </div>
+                    <div th:remove="all" class="palace-hotspot hotspot-cpu" onclick="location.href='place.html'">
+                        <span>3</span> CPU Scheduling
+                    </div>
+                    <div th:remove="all" class="palace-hotspot hotspot-file" onclick="location.href='place.html'">
+                        <span>4</span> File Management
+                    </div>
+                    <div th:remove="all" class="palace-hotspot hotspot-io" onclick="location.href='place.html'">
+                        <span>5</span> I/O Management
+                    </div>
+                </div>
+                <p class="explore-instructions">💡 Click on any object to explore the concept</p>
+            </div>
+
+            <!-- Memory Places Grid Section -->
+            <h3 class="mb-20" style="font-size: 22px; font-weight: 700;">My Memory Places</h3>
+            
+            <!-- Empty State -->
+            <div th:if="${#lists.isEmpty(places)}" class="glass-panel text-center" style="padding: 60px 40px; margin-bottom: 40px;">
+                <span style="font-size: 48px; display: block; margin-bottom: 15px;">🏰</span>
+                <h4 style="font-size: 20px; font-weight: 700; margin-bottom: 10px;">No Memory Places Yet</h4>
+                <p style="color: var(--text-secondary); max-width: 500px; margin: 0 auto 25px auto;">Build your first interactive memory place by entering a topic or uploading your study materials.</p>
+                <a href="create-place.html" th:href="@{/place/create}" class="btn btn-primary">Create Place</a>
+            </div>
+
+            <!-- Places Cards Grid -->
+            <div class="places-grid" th:unless="${#lists.isEmpty(places)}">
+                <div th:each="place : ${places}" class="glass-panel place-card" style="padding: 25px;">
+                    <div>
+                        <div class="place-title" th:text="${place.topicName}">Topic Name</div>
+                        <div class="place-desc" th:text="${place.description}">Description</div>
+                    </div>
+                    
+                    <div>
+                        <div class="progress-container">
+                            <div class="progress-label-wrap">
+                                <span th:text="${place.getTotalConceptsCount()} + ' Concepts'">0 Concepts</span>
+                                <span th:text="${#numbers.formatDecimal(place.progressPercentage, 1, 0)} + '%'">0%</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" th:style="'width: ' + ${place.progressPercentage} + '%'"></div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <a th:href="@{/place/view/{id}(id=${place.id})}" class="btn btn-secondary w-100 btn-sm">Explore Place</a>
+                            <a th:href="@{/quiz/{id}(id=${place.id})}" class="btn btn-primary w-100 btn-sm">Take Quiz</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works Section -->
+            <h3 class="section-title">How It Works</h3>
+            <div class="features-grid">
+                <div class="glass-card">
+                    <div class="feature-icon">📝</div>
+                    <div class="feature-step">1. Input a Topic</div>
+                    <p>Add your study material or type a topic.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="feature-icon">🧠</div>
+                    <div class="feature-step">2. AI Generates Palace</div>
+                    <p>AI creates a unique memory palace.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="feature-icon">🏢</div>
+                    <div class="feature-step">3. Place Concepts</div>
+                    <p>Important concepts are placed as visual anchors.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="feature-icon">📚</div>
+                    <div class="feature-step">4. Study & Recall</div>
+                    <p>Explore the palace and strengthen your memory.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="feature-icon">📈</div>
+                    <div class="feature-step">5. Track Progress</div>
+                    <p>Take quizzes and monitor your improvement.</p>
+                </div>
+            </div>
+
+            <!-- Footer inside main content -->
+            <footer>
+                <p>&copy; 2026 MindPlace AI. Built for CS final-year project viva demonstration.</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Mock Data Script for Static Mode Preview (ignored on Spring Boot backend) -->
+    <script>
+        // Detect static mode (Live Server or file protocol)
+        var isStaticMode = window.location.pathname.endsWith('.html') || window.location.protocol === 'file:' || window.location.port === '5500';
+        if (isStaticMode) {
+            // Update stats grid
+            var statNums = document.querySelectorAll('.stat-card .stat-num');
+            if (statNums.length >= 5) {
+                statNums[0].innerText = '3';
+                statNums[1].innerText = '15';
+                statNums[2].innerText = '5';
+                statNums[3].innerText = '82%';
+                statNums[4].innerText = '4🔥';
+            }
+
+            // Hide empty state
+            var emptyState = document.querySelector('div[th\\:if*="isEmpty(places)"]');
+            if (emptyState) {
+                emptyState.style.display = 'none';
+            }
+
+            // Populate mockup places
+            var placesGrid = document.querySelector('.places-grid');
+            if (placesGrid) {
+                placesGrid.innerHTML = `
+                    <div class="glass-panel place-card" style="padding: 25px;">
+                        <div>
+                            <div class="place-title">Operating System</div>
+                            <div class="place-desc">Visual structures for Processes, Threads, Memory Management, and CPU scheduling.</div>
+                        </div>
+                        <div>
+                            <div class="progress-container">
+                                <div class="progress-label-wrap">
+                                    <span>5 Concepts</span>
+                                    <span>100%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <a href="place.html" class="btn btn-secondary w-100 btn-sm">Explore Place</a>
+                                <a href="quiz.html" class="btn btn-primary w-100 btn-sm">Take Quiz</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-panel place-card" style="padding: 25px;">
+                        <div>
+                            <div class="place-title">Data Structures & Algorithms</div>
+                            <div class="place-desc">Visual memory anchors for Stacks, Queues, Trees, and Graphs.</div>
+                        </div>
+                        <div>
+                            <div class="progress-container">
+                                <div class="progress-label-wrap">
+                                    <span>12 Concepts</span>
+                                    <span>75%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style="width: 75%"></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <a href="place.html" class="btn btn-secondary w-100 btn-sm">Explore Place</a>
+                                <a href="quiz.html" class="btn btn-primary w-100 btn-sm">Take Quiz</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-panel place-card" style="padding: 25px;">
+                        <div>
+                            <div class="place-title">Database Management Systems</div>
+                            <div class="place-desc">Virtual memory spaces for Transactions, Joins, Indexing, and Normalization.</div>
+                        </div>
+                        <div>
+                            <div class="progress-container">
+                                <div class="progress-label-wrap">
+                                    <span>10 Concepts</span>
+                                    <span>50%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style="width: 50%"></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <a href="place.html" class="btn btn-secondary w-100 btn-sm">Explore Place</a>
+                                <a href="quiz.html" class="btn btn-primary w-100 btn-sm">Take Quiz</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
