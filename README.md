@@ -15,6 +15,19 @@
 
 ---
 
+## 🚀 Live Demo
+
+### 🌐 Try MindPlace AI
+
+👉 **[Visit the Live Application] https://mindplace.onrender.com **
+
+> Experience the AI-powered Memory Palace learning system directly through the deployed application.
+
+**Deployment:** Render  
+**Database:** Aiven MySQL  
+**Backend:** Java + Spring Boot  
+**Frontend:** HTML + CSS + JavaScript
+
 ## 📌 Table of Contents
 
 * [🎯 About the Project](#-about-the-project)
@@ -766,17 +779,14 @@ target/
 Add screenshots of your application here.
 
 ### 🏠 Home Page
-
-<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/7d520c73-c9a6-43d8-82e7-bccc29c9e022" />
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/c539d331-b267-46d0-967c-8e7e8c41077e" />
 
 ### 🧠 Memory Palace
-
-<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/1480d888-29e9-440d-8916-6dd10c1732d5" />
-
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/e3771747-b424-48d5-a04e-4debdcde9d5d" />
 
 ### 📚 Quiz page
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/0e361fd2-1aff-4f73-a740-2597f29f22fe" />
 
-<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/333a804a-bb45-4481-9d25-4206ecfb9070" />
 
 
 # 🧪 Testing
