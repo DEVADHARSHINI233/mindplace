@@ -767,37 +767,17 @@ Add screenshots of your application here.
 
 ### 🏠 Home Page
 
-```text
-Add your home page screenshot here
-```
-
-Example Markdown:
-
-```markdown
-![MindPlace Home Page](screenshots/home.png)
-```
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/7d520c73-c9a6-43d8-82e7-bccc29c9e022" />
 
 ### 🧠 Memory Palace
 
-```markdown
-![Memory Palace](screenshots/memory-palace.png)
-```
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/1480d888-29e9-440d-8916-6dd10c1732d5" />
 
-### 📚 Learning Content
 
-```markdown
-![Learning Content](screenshots/learning-content.png)
-```
+### 📚 Quiz page
 
-### 📱 Responsive Interface
+<img width="1920" height="1020" alt="image" src="https://github.com/user-attachments/assets/333a804a-bb45-4481-9d25-4206ecfb9070" />
 
-```markdown
-![Responsive Interface](screenshots/responsive.png)
-```
-
-> Create a `screenshots/` folder in your repository and place your screenshots inside it.
-
----
 
 # 🧪 Testing
 
