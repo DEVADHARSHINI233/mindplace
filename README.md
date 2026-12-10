@@ -24,7 +24,7 @@
 > Experience the AI-powered Memory Palace learning system directly through the deployed application.
 
 **Deployment:** Render  
-**Database:** Aiven MySQL  
+**Database:**  MySQL  
 **Backend:** Java + Spring Boot  
 **Frontend:** HTML + CSS + JavaScript
 
